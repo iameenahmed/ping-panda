@@ -4,6 +4,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
+  --font-sans: var(--font-sans);
+  --font-heading: var(--font-heading);
+
   --color-brand-25: #f8f9fd;
   --color-brand-50: #f0f4fa;
   --color-brand-100: #e1e9f6;
@@ -17,6 +20,7 @@
   --color-brand-900: #1b2a61;
   --color-brand-950: #111a3e;
 
+  --color-discord-background: #36394f;
   --color-discord-gray: #36393f;
   --color-discord-text: #dcddde;
   --color-discord-timestamp: #72767d;
