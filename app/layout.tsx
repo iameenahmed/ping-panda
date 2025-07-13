@@ -24,8 +24,10 @@ export default function RootLayout({
   return (
     <ClerkProvider>
       <html lang="en" className={cn(inter.variable, eb_garamond.variable)}>
-        <body className={`antialiased font-sans bg-brand-50 text-brand-950`}>
-          {children}
+        <body
+          className={`bg-brand-50 text-brand-950 flex min-h-screen flex-1 font-sans antialiased`}
+        >
+          <main className="flex flex-1 flex-col">{children}</main>
         </body>
       </html>
     </ClerkProvider>
