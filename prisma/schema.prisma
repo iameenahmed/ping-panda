@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Plan {
+  FREE
+  PRO
+}
+
+model User {
+  id              String          @id @default(cuid())
+  externalId      String?         @unique
+  quotaLimit      Int
+  plan            Plan            @default(FREE)
+  email           String          @unique
+  name            String?
+  apiKey          String          @unique
+  discordId       String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  EventCategories EventCategory[]
+  Event           Event[]
+  Quota           Quota[]
+
+  @@index([email, apiKey])
+}
+
+model EventCategory {
+  id        String   @id @default(cuid())
+  name      String
+  color     Int
+  emoji     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  Event     Event[]
+
+  @@unique([name, userId])
+}
+
+enum DeliveryStatus {
+  PENDING
+  DELIVERED
+  FAILED
+}
+
+model Event {
+  id               String         @id @default(cuid())
+  name             String
+  fields           Json
+  deliveryStatus   DeliveryStatus @default(PENDING)
+  formattedMessage String
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  userId           String
+  eventCategoryId  String?
+  eventCategory    EventCategory? @relation(fields: [eventCategoryId], references: [id])
+  user             User           @relation(fields: [userId], references: [id])
+
+  @@index([createdAt])
+}
+
+model Quota {
+  id        String   @id @default(cuid())
+  year      Int
+  month     Int
+  count     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String
+  User      User     @relation(fields: [userId], references: [id])
+
+  @@unique([userId])
+}
