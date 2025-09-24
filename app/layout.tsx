@@ -4,6 +4,7 @@ import { EB_Garamond } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/utils/cn";
 import { ClerkProvider } from "@clerk/nextjs";
+import Navbar from "@/components/navbar";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 const eb_garamond = EB_Garamond({
@@ -25,9 +26,10 @@ export default function RootLayout({
     <ClerkProvider>
       <html lang="en" className={cn(inter.variable, eb_garamond.variable)}>
         <body
-          className={`bg-brand-50 text-brand-950 flex min-h-screen flex-1 font-sans antialiased`}
+          className={`bg-brand-50 text-brand-950 flex min-h-screen flex-1 flex-col font-sans antialiased`}
         >
-          <main className="flex flex-1 flex-col">{children}</main>
+          <Navbar />
+          <main className="flex flex-1">{children}</main>
         </body>
       </html>
     </ClerkProvider>
