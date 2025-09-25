@@ -4,7 +4,6 @@ import { EB_Garamond } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/utils/cn";
 import { ClerkProvider } from "@clerk/nextjs";
-import Navbar from "@/components/navbar";
 import { TRPCReactProvider } from "@/trpc/client";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
@@ -28,10 +27,9 @@ export default function RootLayout({
       <TRPCReactProvider>
         <html lang="en" className={cn(inter.variable, eb_garamond.variable)}>
           <body
-            className={`bg-brand-50 text-brand-950 flex min-h-screen flex-1 flex-col font-sans antialiased`}
+            className={`bg-brand-50 text-brand-950 flex min-h-[calc(100vh-1px)] flex-col font-sans antialiased`}
           >
-            <Navbar />
-            <main className="flex flex-1">{children}</main>
+            <main className="relative flex flex-1 flex-col">{children}</main>
           </body>
         </html>
       </TRPCReactProvider>
