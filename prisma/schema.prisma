@@ -20,7 +20,7 @@ model User {
   plan            Plan            @default(FREE)
   email           String          @unique
   name            String?
-  apiKey          String          @unique
+  apiKey          String          @unique @default(cuid())
   discordId       String?
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
@@ -35,7 +35,7 @@ model EventCategory {
   id        String   @id @default(cuid())
   name      String
   color     Int
-  emoji     String
+  emoji     String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   userId    String
