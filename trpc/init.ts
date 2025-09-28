@@ -1,6 +1,7 @@
 import { initTRPC, TRPCError } from "@trpc/server";
 import { auth } from "@clerk/nextjs/server";
 import superjson from "superjson";
+import { db } from "@/db";
 
 // Context creation
 export const createContext = async () => {
@@ -15,15 +16,19 @@ const t = initTRPC.context<Context>().create({
 });
 
 // Auth middleware
-const isAuthed = t.middleware(({ next, ctx }) => {
+const isAuthed = t.middleware(async ({ next, ctx }) => {
   if (!ctx.auth.userId) {
     throw new TRPCError({ code: "UNAUTHORIZED" });
   }
-  return next({
-    ctx: {
-      auth: ctx.auth,
-    },
+
+  const user = await db.user.findFirst({
+    where: { externalId: ctx.auth.userId },
+    select: { id: true },
   });
+
+  if (!user) throw new TRPCError({ code: "NOT_FOUND" });
+
+  return next({ ctx: { user } });
 });
 
 // Base router and procedure helpers
