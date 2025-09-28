@@ -1,4 +1,13 @@
+import { Dashboard } from "@/components/dashboard";
+import { DashboardContent } from "./dashboard-content";
+
 const DashboardPage = () => {
-  return <div>DashboardPage</div>;
+  return (
+    <>
+      <Dashboard title="dashboard">
+        <DashboardContent />
+      </Dashboard>
+    </>
+  );
 };
 export default DashboardPage;

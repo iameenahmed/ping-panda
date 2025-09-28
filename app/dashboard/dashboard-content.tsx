@@ -1,0 +1,113 @@
+"use client";
+
+import LoadingSpinner from "@/components/loading-spinner";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { useTRPC } from "@/trpc/client";
+import { useQuery } from "@tanstack/react-query";
+import { format, formatDistanceToNow } from "date-fns";
+import { ArrowRight, BarChart2, Clock, Database, Trash2 } from "lucide-react";
+import { useState } from "react";
+import Link from "next/link";
+
+export const DashboardContent = () => {
+  const [deletingCategory, setDeletingCategory] = useState<string | null>(null);
+
+  const trpc = useTRPC();
+  const { data, isPending } = useQuery(
+    trpc.category.getEventCategories.queryOptions(),
+  );
+
+  if (isPending) {
+    return (
+      <div className="flex h-full w-full flex-1 items-center justify-center">
+        <LoadingSpinner />
+      </div>
+    );
+  }
+
+  if (!data?.categories || data.categories.length === 0) {
+    return <div>empty state</div>;
+  }
+
+  return (
+    <ul className="grid max-w-6xl grid-cols-1 gap-6 lg:grid-cols-2 xl:grid-cols-3">
+      {data?.categories.map((category) => (
+        <li
+          key={category.id}
+          className="group relative z-10 transition-all duration-200 hover:-translate-y-0.5"
+        >
+          <div className="absolute inset-px z-0 rounded-lg bg-white" />
+
+          <div className="pointer-events-none absolute inset-px z-0 rounded-lg shadow-sm ring-1 ring-black/5 transition-all duration-300 group-hover:shadow-md" />
+
+          <div className="relative z-10 p-6">
+            <div className="mb-6 flex items-center gap-4">
+              <div
+                className="size-12 rounded-full"
+                style={{
+                  backgroundColor: category.color
+                    ? `#${category.color.toString(16).padStart(6, "0")}`
+                    : "#f3f4f6",
+                }}
+              />
+              <div>
+                <h3 className="text-lg/7 font-medium tracking-tight text-gray-950">
+                  {category.emoji || "📂"} {category.name}
+                </h3>
+                <p className="text-sm/6 text-gray-600">
+                  {format(category.createdAt, "MMM dd, yyyy")}
+                </p>
+              </div>
+            </div>
+
+            <div className="mb-6 space-y-3">
+              <div className="flex items-center text-sm/5 text-gray-600">
+                <Clock className="text-brand-500 mr-2 size-4" />
+                <span className="font-medium">Last ping:</span>
+                <span className="ml-1">
+                  {category.lastPing
+                    ? formatDistanceToNow(category.lastPing) + " ago"
+                    : "Never"}
+                </span>
+              </div>
+
+              <div className="flex items-center text-sm/5 text-gray-600">
+                <Database className="text-brand-500 mr-2 size-4" />
+                <span className="font-medium">Unique fields:</span>
+                <span className="ml-1">{category.uniqueFieldCount || 0}</span>
+              </div>
+
+              <div className="flex items-center text-sm/5 text-gray-600">
+                <BarChart2 className="text-brand-500 mr-2 size-4" />
+                <span className="font-medium">Events this month</span>
+                <span className="ml-1">{category.eventCounts || 0}</span>
+              </div>
+            </div>
+            <div className="mt-4 flex items-center justify-between">
+              <Link
+                href={`/dashboard/category/${category.name}`}
+                className={buttonVariants({
+                  variant: "outline",
+                  size: "sm",
+                  className: "flex items-center gap-2 text-sm",
+                })}
+              >
+                View all <ArrowRight className="size-4" />
+              </Link>
+
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-gray-500 transition-colors hover:text-red-600"
+                aria-label={`Delete ${category.name} category`}
+                onClick={() => setDeletingCategory(category.name)}
+              >
+                <Trash2 className="size-5" />
+              </Button>
+            </div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+};
