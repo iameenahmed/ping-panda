@@ -1,4 +1,5 @@
 import { db } from "@/db";
+import { z } from "zod";
 import { startOfMonth } from "date-fns";
 import { createTRPCRouter, protectedProcedure } from "../init";
 
@@ -68,4 +69,13 @@ export const categoryRouter = createTRPCRouter({
 
     return { categories: categoriesWithCounts };
   }),
+
+  deleteCategory: protectedProcedure
+    .input(z.object({ name: z.string() }))
+    .mutation(async ({ input, ctx }) => {
+      const { name } = input;
+      await db.eventCategory.delete({
+        where: { name_userId: { name, userId: ctx.user.id } },
+      });
+    }),
 });
