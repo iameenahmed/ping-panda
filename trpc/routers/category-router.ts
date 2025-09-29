@@ -3,6 +3,7 @@ import { z } from "zod";
 import { startOfMonth } from "date-fns";
 import { createTRPCRouter, protectedProcedure } from "../init";
 import { EVENT_CATEGORY_VALIDATOR } from "@/lib/validators/category-validator";
+import { ca } from "zod/v4/locales";
 
 export const categoryRouter = createTRPCRouter({
   getEventCategories: protectedProcedure.query(async ({ ctx }) => {
@@ -96,4 +97,17 @@ export const categoryRouter = createTRPCRouter({
         },
       });
     }),
+
+  insertQuickStartCategories: protectedProcedure.mutation(async ({ ctx }) => {
+    await db.eventCategory.createMany({
+      data: [
+        { name: "Bug", color: 0xff6b6b, emoji: "🐛" },
+        { name: "Sale", color: 0xffeb3b, emoji: "💰" },
+        { name: "Question", color: 0x6c5ce7, emoji: "🤔" },
+      ].map((category) => ({
+        ...category,
+        userId: ctx.user.id,
+      })),
+    });
+  }),
 });

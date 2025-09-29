@@ -17,9 +17,14 @@ import {
   EventCategoryForm,
 } from "@/lib/validators/category-validator";
 
+interface CreateEventCategoryModalProps extends React.PropsWithChildren {
+  containerClassName?: string;
+}
+
 export const CreateEventCategoryModal = ({
   children,
-}: React.PropsWithChildren) => {
+  containerClassName,
+}: CreateEventCategoryModalProps) => {
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const queryClient = useQueryClient();
 
@@ -55,7 +60,9 @@ export const CreateEventCategoryModal = ({
 
   return (
     <>
-      <div onClick={() => setIsOpen(true)}>{children}</div>
+      <div className={containerClassName} onClick={() => setIsOpen(true)}>
+        {children}
+      </div>
 
       <Modal
         showModal={isOpen}

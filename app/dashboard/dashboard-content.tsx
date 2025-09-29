@@ -9,6 +9,7 @@ import { ArrowRight, BarChart2, Clock, Database, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Modal } from "@/components/ui/modal";
 import Link from "next/link";
+import { DashboardEmptyState } from "./dashboard-empty-state";
 
 export const DashboardContent = () => {
   const queryClient = useQueryClient();
@@ -38,7 +39,7 @@ export const DashboardContent = () => {
   }
 
   if (!data?.categories || data.categories.length === 0) {
-    return <div>empty state</div>;
+    return <DashboardEmptyState />;
   }
 
   return (

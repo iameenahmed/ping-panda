@@ -1,5 +1,5 @@
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { cn } from "@/utils/cn";
+import { cn } from "@/lib/utils";
 import { Dispatch, ReactNode, SetStateAction } from "react";
 import { Drawer } from "vaul";
 import { Dialog, DialogContent, DialogTitle } from "./dialog";

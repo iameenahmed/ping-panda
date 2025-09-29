@@ -16,7 +16,7 @@ const DashboardPage = () => {
             </Button>
           </CreateEventCategoryModal>
         }
-        title="dashboard"
+        title="Dashboard"
       >
         <DashboardContent />
       </Dashboard>

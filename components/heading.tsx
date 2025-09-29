@@ -1,4 +1,4 @@
-import { cn } from "@/utils/cn";
+import { cn } from "@/lib/utils";
 
 interface HeadingProps extends React.HTMLAttributes<HTMLHeadingElement> {
   children: React.ReactNode;
@@ -9,8 +9,8 @@ const Heading = ({ children, className, ...props }: HeadingProps) => {
   return (
     <h1
       className={cn(
-        "text-4xl sm:text-5xl font-heading tracking-tight font-semibold text-pretty text-zinc-800",
-        className
+        "font-heading text-4xl font-semibold tracking-tight text-pretty text-zinc-800 sm:text-5xl",
+        className,
       )}
       {...props}
     >
