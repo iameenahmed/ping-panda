@@ -2,6 +2,7 @@ import { db } from "@/db";
 import { z } from "zod";
 import { startOfMonth } from "date-fns";
 import { createTRPCRouter, protectedProcedure } from "../init";
+import { EVENT_CATEGORY_VALIDATOR } from "@/lib/validators/category-validator";
 
 export const categoryRouter = createTRPCRouter({
   getEventCategories: protectedProcedure.query(async ({ ctx }) => {
@@ -76,6 +77,23 @@ export const categoryRouter = createTRPCRouter({
       const { name } = input;
       await db.eventCategory.delete({
         where: { name_userId: { name, userId: ctx.user.id } },
+      });
+    }),
+
+  createCategory: protectedProcedure
+    .input(EVENT_CATEGORY_VALIDATOR)
+    .mutation(async ({ ctx, input }) => {
+      const { name, color, emoji } = input;
+
+      // TODO: ADD PAID PLAN LOGIC
+
+      await db.eventCategory.create({
+        data: {
+          name: name.toLowerCase(),
+          color: parseInt(color.replace("#", ""), 16),
+          emoji,
+          userId: ctx.user.id,
+        },
       });
     }),
 });
