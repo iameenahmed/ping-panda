@@ -148,6 +148,7 @@ export const DashboardContent = () => {
               variant="destructive"
               onClick={() => {
                 deletingCategory && deleteCategory({ name: deletingCategory });
+                setDeletingCategory(null);
               }}
               disabled={isDeleting}
             >

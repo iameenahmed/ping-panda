@@ -1,4 +1,4 @@
-import { cn } from "@/utils/cn";
+import { cn } from "@/lib/utils";
 
 type MaxWidthWrapperProps = {
   className?: string;
@@ -9,8 +9,8 @@ const MaxWidthWrapper = ({ className, children }: MaxWidthWrapperProps) => {
   return (
     <div
       className={cn(
-        "h-full w-full mx-auto max-w-screen-xl px-2.5 md:px-20",
-        className
+        "mx-auto h-full w-full max-w-screen-xl px-2.5 md:px-20",
+        className,
       )}
     >
       {children}
