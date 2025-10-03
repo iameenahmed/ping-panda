@@ -1,3 +1,13 @@
+export const FREE_QUOTA = {
+  maxEventsPerMonth: 100,
+  maxCategoriesPerMonth: 3,
+} as const;
+
+export const PAID_QUOTA = {
+  maxEventsPerMonth: 1000,
+  maxCategoriesPerMonth: 10,
+} as const;
+
 export const COLOR_OPTIONS = [
   "#FF6B6B", // bg-[#FF6B6B] ring-[#FF6B6B] Bright Red
   "#4ECDC4", // bg-[#4ECDC4] ring-[#4ECDC4] Teal

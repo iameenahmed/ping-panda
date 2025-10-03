@@ -2,8 +2,11 @@ import { db } from "@/db";
 import { z } from "zod";
 import { startOfMonth } from "date-fns";
 import { createTRPCRouter, protectedProcedure } from "../init";
-import { EVENT_CATEGORY_VALIDATOR } from "@/lib/validators/category-validator";
-import { ca } from "zod/v4/locales";
+import {
+  CATEGORY_NAME_VALIDATOR,
+  EVENT_CATEGORY_VALIDATOR,
+} from "@/lib/validators/category-validator";
+import { TRPCError } from "@trpc/server";
 
 export const categoryRouter = createTRPCRouter({
   getEventCategories: protectedProcedure.query(async ({ ctx }) => {
@@ -101,13 +104,39 @@ export const categoryRouter = createTRPCRouter({
   insertQuickStartCategories: protectedProcedure.mutation(async ({ ctx }) => {
     await db.eventCategory.createMany({
       data: [
-        { name: "Bug", color: 0xff6b6b, emoji: "🐛" },
-        { name: "Sale", color: 0xffeb3b, emoji: "💰" },
-        { name: "Question", color: 0x6c5ce7, emoji: "🤔" },
+        { name: "bug", color: 0xff6b6b, emoji: "🐛" },
+        { name: "sale", color: 0xffeb3b, emoji: "💰" },
+        { name: "question", color: 0x6c5ce7, emoji: "🤔" },
       ].map((category) => ({
         ...category,
         userId: ctx.user.id,
       })),
     });
   }),
+
+  pollCategory: protectedProcedure
+    .input(z.object({ name: CATEGORY_NAME_VALIDATOR }))
+    .query(async ({ ctx, input }) => {
+      const { name } = input;
+
+      const category = await db.eventCategory.findUnique({
+        where: { name_userId: { name, userId: ctx.user.id } },
+        include: {
+          _count: {
+            select: {
+              Events: true,
+            },
+          },
+        },
+      });
+
+      if (!category) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: `Category ${name} not found`,
+        });
+      }
+
+      return category._count.Events > 0;
+    }),
 });
