@@ -1,6 +1,6 @@
 import { db } from "@/db";
 import { z } from "zod";
-import { startOfMonth } from "date-fns";
+import { startOfDay, startOfMonth, startOfWeek } from "date-fns";
 import { createTRPCRouter, protectedProcedure } from "../init";
 import {
   CATEGORY_NAME_VALIDATOR,
@@ -138,5 +138,74 @@ export const categoryRouter = createTRPCRouter({
       }
 
       return category._count.Events > 0;
+    }),
+
+  getEventsByCategoryName: protectedProcedure
+    .input(
+      z.object({
+        name: CATEGORY_NAME_VALIDATOR,
+        page: z.number(),
+        limit: z.number().min(1).max(50),
+        timeRange: z.enum(["today", "week", "month"]),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      const { name, page, limit, timeRange } = input;
+
+      const now = new Date();
+      let startDate: Date;
+
+      switch (timeRange) {
+        case "today":
+          startDate = startOfDay(now);
+          break;
+        case "week":
+          startDate = startOfWeek(now, { weekStartsOn: 0 });
+        case "month":
+          startDate = startOfMonth(now);
+          break;
+      }
+
+      const [events, eventsCount, uniqueFieldCount] = await Promise.all([
+        db.event.findMany({
+          where: {
+            eventCategory: { name, userId: ctx.user.id },
+            createdAt: { gte: startDate },
+          },
+          skip: (page - 1) * limit,
+          take: limit,
+          orderBy: { createdAt: "desc" },
+        }),
+
+        db.event.count({
+          where: {
+            eventCategory: { name, userId: ctx.user.id },
+            createdAt: { gte: startDate },
+          },
+        }),
+
+        db.event
+          .findMany({
+            where: {
+              eventCategory: { name, userId: ctx.user.id },
+              createdAt: { gte: startDate },
+            },
+            select: {
+              fields: true,
+            },
+            distinct: ["fields"],
+          })
+          .then((events) => {
+            const fieldNames = new Set<string>();
+            events.forEach((event) => {
+              Object.keys(event.fields as object).forEach((fieldName) => {
+                fieldNames.add(fieldName);
+              });
+            });
+            return fieldNames.size;
+          }),
+      ]);
+
+      return { events, eventsCount, uniqueFieldCount };
     }),
 });
