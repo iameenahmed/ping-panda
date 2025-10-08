@@ -6,6 +6,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/trpc/client";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Card } from "@/components/ui/card";
+import { BarChart } from "lucide-react";
+import { NumericFieldSumCards } from "./numeric-field-sum-cards";
 
 interface CategoryPageContentProps {
   hasEvents: boolean;
@@ -55,5 +59,44 @@ export const CategoryPageContent = ({
     ),
   );
 
-  return <></>;
+  return (
+    <div className="space-y-6">
+      <Tabs
+        value={activeTab}
+        onValueChange={(value) => {
+          setActiveTab(value as "today" | "week" | "month");
+        }}
+      >
+        <TabsList className="mb-2">
+          <TabsTrigger value="today">Today</TabsTrigger>
+          <TabsTrigger value="week">This Week</TabsTrigger>
+          <TabsTrigger value="month">This Month</TabsTrigger>
+        </TabsList>
+        <TabsContent value={activeTab}>
+          <div className="gird mb-16 grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <Card className="border-brand-700 border-2">
+              <div className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <p className="text-sm/6 font-medium">Total Events</p>
+                <BarChart className="text-muted-foreground size-4" />
+              </div>
+
+              <div>
+                <p className="text-2xl font-bold">{data?.eventsCount || 0}</p>
+                <p className="text-muted-foreground text-xs/5">
+                  Events{" "}
+                  {activeTab === "today"
+                    ? "today"
+                    : activeTab === "week"
+                      ? "this week"
+                      : "this month"}
+                </p>
+              </div>
+            </Card>
+
+            <NumericFieldSumCards data={data} activeTab={activeTab} />
+          </div>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
 };
