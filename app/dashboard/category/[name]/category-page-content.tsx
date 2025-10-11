@@ -9,7 +9,10 @@ import { useSearchParams } from "next/navigation";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card } from "@/components/ui/card";
 import { BarChart } from "lucide-react";
+import { getColumns } from "./columns";
 import { NumericFieldSumCards } from "./numeric-field-sum-cards";
+import { DataTable } from "./data-table";
+import Heading from "@/components/heading";
 
 interface CategoryPageContentProps {
   hasEvents: boolean;
@@ -59,6 +62,8 @@ export const CategoryPageContent = ({
     ),
   );
 
+  const columns = getColumns(category, data);
+
   return (
     <div className="space-y-6">
       <Tabs
@@ -95,6 +100,25 @@ export const CategoryPageContent = ({
 
             <NumericFieldSumCards data={data} activeTab={activeTab} />
           </div>
+
+          <div className="flex flex-col gap-4">
+            <div className="flex items-center justify-center">
+              <div className="flex w-full flex-col gap-4">
+                <Heading>Events Overview</Heading>
+              </div>
+            </div>
+          </div>
+
+          <DataTable
+            columns={columns}
+            data={data?.events || []}
+            pageCount={Math.ceil(
+              (data?.eventsCount || 0) / pagination.pageSize,
+            )}
+            onPaginationChange={setPagination}
+            pagination={pagination}
+            isFetching={isFetching}
+          />
         </TabsContent>
       </Tabs>
     </div>
