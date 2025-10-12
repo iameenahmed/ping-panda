@@ -23,7 +23,7 @@ const isAuthed = t.middleware(async ({ next, ctx }) => {
 
   const user = await db.user.findFirst({
     where: { externalId: ctx.auth.userId },
-    select: { id: true },
+    select: { id: true, email: true, plan: true },
   });
 
   if (!user) throw new TRPCError({ code: "NOT_FOUND" });

@@ -4,7 +4,6 @@ import { Sidebar } from "@/components/sidebar";
 import { Modal } from "@/components/ui/modal";
 import { Menu, X } from "lucide-react";
 import { PropsWithChildren, useState } from "react";
-import { Drawer } from "vaul";
 
 const Layout = ({ children }: PropsWithChildren) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
