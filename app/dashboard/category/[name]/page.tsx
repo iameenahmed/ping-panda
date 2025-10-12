@@ -6,13 +6,11 @@ import { Dashboard } from "@/components/dashboard";
 
 interface PageProps {
   params: {
-    name: string | string[] | undefined;
+    name: string;
   };
 }
 
 const Page = async ({ params }: PageProps) => {
-  if (typeof params.name !== "string") return notFound();
-
   const auth = await currentUser();
 
   if (!auth) return notFound();

@@ -111,7 +111,10 @@ export function DataTable<TData, TValue>({
               ))
             ) : (
               <TableRow>
-                <TableCell colSpan={columns.length} className="h-4 text-center">
+                <TableCell
+                  colSpan={columns.length}
+                  className="h-4 pt-4 text-center"
+                >
                   No Results.
                 </TableCell>
               </TableRow>
@@ -120,7 +123,7 @@ export function DataTable<TData, TValue>({
         </Table>
       </Card>
 
-      <div className="flex items-center justify-center space-x-2 py-4">
+      <div className="flex items-center justify-end space-x-2 py-4">
         <Button
           variant="outline"
           size="sm"

@@ -4,8 +4,8 @@ import type { EventCategory } from "@/lib/generated/prisma/client";
 import { EmptyCategoryState } from "./empty-category-state";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/trpc/client";
-import { useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card } from "@/components/ui/card";
 import { BarChart } from "lucide-react";
@@ -43,10 +43,6 @@ export const CategoryPageContent = ({
     ),
   );
 
-  if (!pollingData) {
-    return <EmptyCategoryState categoryName={category.name} />;
-  }
-
   const { data, isFetching } = useQuery(
     trpc.category.getEventsByCategoryName.queryOptions(
       {
@@ -57,15 +53,28 @@ export const CategoryPageContent = ({
       },
       {
         refetchOnWindowFocus: false,
-        enabled: pollingData,
+        enabled: !!pollingData,
       },
     ),
   );
 
+  const router = useRouter();
+
+  useEffect(() => {
+    const searchParams = new URLSearchParams(window.location.search);
+    searchParams.set("page", (pagination.pageIndex + 1).toString());
+    searchParams.set("limit", pagination.pageSize.toString());
+    router.push(`?${searchParams.toString()}`, { scroll: false });
+  }, [pagination, router]);
+
+  if (!pollingData) {
+    return <EmptyCategoryState categoryName={category.name} />;
+  }
+
   const columns = getColumns(category, data);
 
   return (
-    <div className="space-y-6">
+    <div>
       <Tabs
         value={activeTab}
         onValueChange={(value) => {
@@ -78,7 +87,7 @@ export const CategoryPageContent = ({
           <TabsTrigger value="month">This Month</TabsTrigger>
         </TabsList>
         <TabsContent value={activeTab}>
-          <div className="gird mb-16 grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <div className="mb-16 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
             <Card className="border-brand-700 border-2">
               <div className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <p className="text-sm/6 font-medium">Total Events</p>
@@ -97,18 +106,10 @@ export const CategoryPageContent = ({
                 </p>
               </div>
             </Card>
-
             <NumericFieldSumCards data={data} activeTab={activeTab} />
           </div>
 
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center justify-center">
-              <div className="flex w-full flex-col gap-4">
-                <Heading>Events Overview</Heading>
-              </div>
-            </div>
-          </div>
-
+          <Heading className="mb-4">Events Overview</Heading>
           <DataTable
             columns={columns}
             data={data?.events || []}

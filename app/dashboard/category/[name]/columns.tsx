@@ -43,8 +43,13 @@ export const getColumns = (
           accessorFn: (row: Event) =>
             (row.fields as Record<string, any>)[field],
           header: field,
-          cell: ({ row }: { row: Row<Event> }) =>
-            (row.original.fields as Record<string, any>)[field] || "-",
+          cell: ({ row }: { row: Row<Event> }) => {
+            const value = (row.original.fields as Record<string, any>)[field];
+            if (typeof value === "string") {
+              return value.charAt(0).toUpperCase() + value.slice(1);
+            }
+            return value || "-";
+          },
         }))
       : []),
     {
