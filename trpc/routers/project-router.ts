@@ -2,6 +2,7 @@ import { createTRPCRouter, protectedProcedure } from "../init";
 import { FREE_QUOTA, PAID_QUOTA } from "@/constants";
 import { addMonths, startOfMonth } from "date-fns";
 import { db } from "@/db";
+import z from "zod";
 
 export const projectRouter = createTRPCRouter({
   getUsage: protectedProcedure.query(async ({ ctx }) => {
@@ -34,4 +35,18 @@ export const projectRouter = createTRPCRouter({
       resetDate,
     };
   }),
+
+  updateDiscordId: protectedProcedure
+    .input(z.object({ discordId: z.string().max(20) }))
+    .mutation(async ({ ctx, input }) => {
+      const { user } = ctx;
+      const { discordId } = input;
+
+      await db.user.update({
+        where: { id: user.id },
+        data: { discordId },
+      });
+
+      return { success: true };
+    }),
 });
