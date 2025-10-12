@@ -12,4 +12,8 @@ export const paymentRouter = createTRPCRouter({
 
     return { url: session.url };
   }),
+
+  getUserPlan: protectedProcedure.query(({ ctx }) => {
+    return ctx.user.plan;
+  }),
 });
